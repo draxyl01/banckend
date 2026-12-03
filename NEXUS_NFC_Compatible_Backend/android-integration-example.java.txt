@@ -1,0 +1,38 @@
+// Illustrative Android-side request contract (Java).
+// Call from a background executor; replace URL and token with your own deployment values.
+// Do not pass Tag, tag.getId(), NDEF records, or any card data to this method.
+
+private void sendStatus(String backendUrl, String phoneToken, String event) {
+    if (!java.util.Set.of(
+            "PHONE_CONNECTED", "PHONE_DISCONNECTED", "NFC_READY",
+            "NFC_DISABLED", "CARD_DETECTED"
+    ).contains(event)) return;
+
+    java.util.concurrent.Executors.newSingleThreadExecutor().execute(() -> {
+        java.net.HttpURLConnection connection = null;
+        try {
+            java.net.URL url = new java.net.URL(
+                backendUrl.replaceAll("/+$", "") + "/api/event"
+            );
+            connection = (java.net.HttpURLConnection) url.openConnection();
+            connection.setRequestMethod("POST");
+            connection.setConnectTimeout(10000);
+            connection.setReadTimeout(10000);
+            connection.setDoOutput(true);
+            connection.setRequestProperty("Authorization", "Bearer " + phoneToken);
+            connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+
+            byte[] payload = ("{\"event\":\"" + event + "\"}")
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            try (java.io.OutputStream out = connection.getOutputStream()) {
+                out.write(payload);
+            }
+            int responseCode = connection.getResponseCode();
+            android.util.Log.d("NEXUS_NFC", "Status relay HTTP " + responseCode);
+        } catch (Exception e) {
+            android.util.Log.e("NEXUS_NFC", "Status relay failed", e);
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    });
+}

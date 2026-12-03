@@ -1,0 +1,13 @@
+{
+  "name": "nexus-nfc-compatible-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Privacy-minimizing status relay for the NEXUS NFC Netlify dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

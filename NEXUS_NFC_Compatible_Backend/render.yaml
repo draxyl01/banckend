@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: nexus-nfc-backend
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: PHONE_TOKEN
+        generateValue: true
+      - key: NETLIFY_ORIGIN
+        sync: false
